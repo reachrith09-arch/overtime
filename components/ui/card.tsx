@@ -1,78 +1,45 @@
+import { type ReactNode } from "react";
 import { View, type ViewProps } from "react-native";
-import { Text, TextClassContext } from "@/components/ui/text";
-import { cn } from "@/lib/utils";
+import { radius, useThemeColors, shadows } from "@/constants/theme";
 
-function Card({ className, ...props }: ViewProps & React.RefAttributes<View>) {
-  return (
-    <TextClassContext.Provider value="text-card-foreground">
-      <View
-        className={cn("flex flex-col gap-6 rounded-2xl bg-card py-5", className)}
-        {...props}
-      />
-    </TextClassContext.Provider>
-  );
+interface CardProps extends ViewProps {
+  children: ReactNode;
+  variant?: "default" | "muted" | "hero" | "flat";
+  padded?: boolean;
 }
 
-function CardHeader({
-  className,
-  ...props
-}: ViewProps & React.RefAttributes<View>) {
-  return (
-    <View className={cn("flex flex-col gap-1.5 px-5", className)} {...props} />
-  );
-}
+export function Card({ children, variant = "default", padded = true, style, ...props }: CardProps) {
+  const { theme, primary } = useThemeColors();
 
-function CardTitle({
-  className,
-  ...props
-}: React.ComponentProps<typeof Text> & React.RefAttributes<Text>) {
-  return (
-    <Text
-      role="heading"
-      aria-level={3}
-      size="title"
-      className={cn("font-semibold leading-none", className)}
-      {...props}
-    />
-  );
-}
+  const bg =
+    variant === "hero" || variant === "default"
+      ? theme.surfaceElevated
+      : variant === "muted"
+        ? theme.surfaceMuted
+        : theme.surface;
 
-function CardDescription({
-  className,
-  ...props
-}: React.ComponentProps<typeof Text> & React.RefAttributes<Text>) {
-  return (
-    <Text
-      className={cn("text-muted-foreground text-sm", className)}
-      {...props}
-    />
-  );
-}
+  const elevated = variant === "default" || variant === "hero";
 
-function CardContent({
-  className,
-  ...props
-}: ViewProps & React.RefAttributes<View>) {
-  return <View className={cn("px-5", className)} {...props} />;
-}
-
-function CardFooter({
-  className,
-  ...props
-}: ViewProps & React.RefAttributes<View>) {
   return (
     <View
-      className={cn("flex flex-row items-center px-5", className)}
+      style={[
+        {
+          backgroundColor: bg,
+          borderRadius: radius.lg,
+          padding: padded ? 20 : 0,
+          overflow: "hidden",
+        },
+        elevated ? shadows.card : undefined,
+        variant === "hero"
+          ? { borderWidth: 1, borderColor: `${primary}20` }
+          : variant === "flat"
+            ? undefined
+            : { borderWidth: 1, borderColor: theme.borderLight },
+        style,
+      ]}
       {...props}
-    />
+    >
+      {children}
+    </View>
   );
 }
-
-export {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-};

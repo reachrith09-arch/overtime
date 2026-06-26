@@ -1,59 +1,47 @@
 {
   "expo": {
-    "name": "replaceme",
-    "slug": "replaceme",
+    "name": "Overtime",
+    "slug": "overtime",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "replaceme",
+    "scheme": "overtime",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1E1B4B"
+    },
     "ios": {
-      "bundleIdentifier": "com.example.replaceme",
-      "usesAppleSignIn": false,
+      "bundleIdentifier": "com.overtime.app",
+      "buildNumber": "1",
       "supportsTablet": true,
+      "usesAppleSignIn": true,
+      "icon": "./assets/images/icon.png",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false,
-        "NSCameraUsageDescription": "This app uses the camera to scan barcodes and take photos of food.",
-        "NSPhotoLibraryUsageDescription": "This app uses your photo library to select images of food for analysis."
+        "NSCalendarsUsageDescription": "Overtime uses your calendar to schedule tasks and show your agenda.",
+        "NSRemindersUsageDescription": "Overtime can add task reminders to help you stay on track.",
+        "NSCalendarsFullAccessUsageDescription": "Overtime uses your calendar to schedule tasks and show your agenda.",
+        "NSRemindersFullAccessUsageDescription": "Overtime can add reminders for your tasks."
       }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1E1B4B",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false,
-      "permissions": [
-        "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO",
-        "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO"
-      ],
-      "package": "com.example.replaceme"
+      "package": "com.overtime.app",
+      "versionCode": 1,
+      "permissions": ["READ_CALENDAR", "WRITE_CALENDAR"]
     },
     "web": {
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
-      "expo-camera",
-      [
-        "expo-image-picker",
-        {
-          "photosPermission": "This app uses your photos to select images of food for analysis.",
-          "cameraPermission": "This app uses the camera to take photos of food for analysis."
-        }
-      ],
-      [
-        "expo-dev-client",
-        {
-          "launchMode": "most-recent"
-        }
-      ],
       "expo-router",
       [
         "expo-splash-screen",
@@ -61,10 +49,21 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
-          "dark": {
-            "backgroundColor": "#000000"
-          }
+          "backgroundColor": "#1E1B4B"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icon.png",
+          "color": "#6366F1"
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Overtime uses your calendar to schedule tasks.",
+          "remindersPermission": "Overtime can add reminders for your tasks."
         }
       ]
     ],

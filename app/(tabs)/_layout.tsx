@@ -1,127 +1,71 @@
-import { Activity, History, ScanBarcode, Settings, User } from "lucide-react-native";
-import * as React from "react";
+import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
-import { useColorScheme, View } from "react-native";
-import { HapticTab } from "@/components/haptic-tab";
-import { THEME } from "@/lib/theme";
-const ICON_SIZE = 22;
-const ACTIVE_CIRCLE_SIZE = 36;
-
-function TabIconWrapper({
-  focused,
-  children,
-}: {
-  focused: boolean;
-  isDark: boolean;
-  children: React.ReactNode;
-}) {
-  if (!focused) return <>{children}</>;
-  return (
-    <View
-      style={{
-        width: ACTIVE_CIRCLE_SIZE,
-        height: ACTIVE_CIRCLE_SIZE,
-        borderRadius: ACTIVE_CIRCLE_SIZE / 2,
-        backgroundColor: THEME.primary,
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      {children}
-    </View>
-  );
-}
+import { Platform } from "react-native";
+import { useThemeColors, shadows } from "@/constants/theme";
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
-  const iconActive = THEME.white;
-  const iconInactive = isDark ? "#a1a1aa" : THEME.mutedGrey;
-
-  const screenOptions = React.useMemo(
-    () => ({
-      headerShown: false,
-      tabBarBackground: () => (
-        <View
-          className="flex-1 border-t"
-          style={{
-            backgroundColor: isDark ? THEME.darkBg : THEME.cardLight,
-            borderTopColor: isDark ? THEME.borderDark : THEME.borderLight,
-          }}
-        />
-      ),
-      tabBarButton: HapticTab,
-      tabBarShowLabel: true,
-      tabBarLabelStyle: { fontSize: 11 },
-      tabBarActiveTintColor: iconActive,
-      tabBarInactiveTintColor: iconInactive,
-      tabBarStyle: {
-        paddingTop: 10,
-        minHeight: 56,
-        elevation: 0,
-        shadowOpacity: 0,
-        borderTopWidth: 1,
-        borderTopColor: isDark ? THEME.borderDark : THEME.borderLight,
-        backgroundColor: isDark ? THEME.darkBg : THEME.cardLight,
-      },
-    }),
-    [isDark, iconActive, iconInactive],
-  );
+  const { theme, primary } = useThemeColors();
 
   return (
-    <Tabs screenOptions={screenOptions}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: primary,
+        tabBarInactiveTintColor: theme.textMuted,
+        tabBarStyle: {
+          backgroundColor: theme.surface,
+          borderTopColor: "transparent",
+          borderTopWidth: 0,
+          height: Platform.OS === "ios" ? 88 : 68,
+          paddingTop: 8,
+          paddingBottom: Platform.OS === "ios" ? 28 : 10,
+          ...shadows.soft,
+        },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "600", marginTop: 2, letterSpacing: -0.2 },
+      }}
+    >
       <Tabs.Screen
-        name="index"
+        name="dashboard/index"
         options={{
-          title: "Scan",
-          tabBarIcon: ({ color, focused }) => (
-            <TabIconWrapper focused={focused} isDark={isDark}>
-              <ScanBarcode size={ICON_SIZE} color={color} />
-            </TabIconWrapper>
+          title: "Home",
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons name={focused ? "home" : "home-outline"} size={22} color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="today"
+        name="todo/index"
         options={{
-          title: "Today",
+          title: "To-do",
           tabBarIcon: ({ color, focused }) => (
-            <TabIconWrapper focused={focused} isDark={isDark}>
-              <Activity size={ICON_SIZE} color={color} />
-            </TabIconWrapper>
+            <Ionicons name={focused ? "list" : "list-outline"} size={22} color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="history"
+        name="timeline/index"
         options={{
-          title: "History",
+          title: "Timeline",
           tabBarIcon: ({ color, focused }) => (
-            <TabIconWrapper focused={focused} isDark={isDark}>
-              <History size={ICON_SIZE} color={color} />
-            </TabIconWrapper>
+            <Ionicons name={focused ? "calendar" : "calendar-outline"} size={22} color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="profile"
+        name="projects/index"
         options={{
-          title: "Profile",
+          title: "Projects",
           tabBarIcon: ({ color, focused }) => (
-            <TabIconWrapper focused={focused} isDark={isDark}>
-              <User size={ICON_SIZE} color={color} />
-            </TabIconWrapper>
+            <Ionicons name={focused ? "layers" : "layers-outline"} size={22} color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="settings"
+        name="settings/index"
         options={{
           title: "Settings",
           tabBarIcon: ({ color, focused }) => (
-            <TabIconWrapper focused={focused} isDark={isDark}>
-              <Settings size={ICON_SIZE} color={color} />
-            </TabIconWrapper>
+            <Ionicons name={focused ? "person" : "person-outline"} size={22} color={color} />
           ),
         }}
       />

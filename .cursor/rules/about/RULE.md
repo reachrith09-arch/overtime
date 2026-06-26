@@ -2,7 +2,7 @@
 alwaysApply: true
 ---
 # Tech Stack
-frontend: React Native, Expo, Nativewind
+frontend: React Native, Expo, TypeScript
 
 # After making changes
 - Do NOT run the formatter

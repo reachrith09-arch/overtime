@@ -1,49 +1,40 @@
+import "../global.css";
 import { Stack } from "expo-router";
-import * as React from "react";
-import { LogBox, StatusBar as RNStatusBar, useColorScheme, View } from "react-native";
-import "react-native-reanimated";
-
-// RevenueCat: expected test noise + offerings 404 when the public SDK key or dashboard setup is wrong (fix keys; don’t treat as app crash).
-if (__DEV__) {
-  LogBox.ignoreLogs([
-    "[RevenueCat] [Test Store] Purchase failure simulated successfully",
-    "Purchase failure simulated successfully in Test Store",
-    /Error fetching offerings/i,
-    /OfferingsManager\.Error/i,
-  ]);
-}
-import "@/global.css";
-import { THEME } from "@/lib/theme";
-import { FontSizeProvider, UnitsProvider } from "@/lib/use-settings";
-import { SubscriptionProvider } from "@/lib/revenuecat";
-import { SafeAreaView } from "react-native-safe-area-context";
-
-export const unstable_settings = {
-  anchor: "(tabs)",
-};
+import { StatusBar } from "expo-status-bar";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useAppBootstrap } from "@/hooks/useAppBootstrap";
+import { Screen } from "@/components/ui/Screen";
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
-  const barStyle = isDark ? "light-content" : "dark-content";
-  const backgroundColor = isDark ? THEME.darkBg : THEME.bgLight;
-  React.useEffect(() => {
-    RNStatusBar.setBarStyle(barStyle, true);
-  }, [barStyle]);
+  const { ready } = useAppBootstrap();
+
   return (
-    <SubscriptionProvider>
-    <FontSizeProvider>
-      <UnitsProvider>
-      <View style={{ flex: 1, backgroundColor }}>
-        <RNStatusBar barStyle={barStyle} backgroundColor={backgroundColor} />
-        <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="(tabs)" />
-          </Stack>
-        </SafeAreaView>
-      </View>
-      </UnitsProvider>
-    </FontSizeProvider>
-    </SubscriptionProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <StatusBar style="auto" />
+      {!ready ? (
+        <Screen loading />
+      ) : (
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "transparent" } }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="auth/login" />
+          <Stack.Screen name="auth/signup" />
+          <Stack.Screen name="onboarding/index" />
+          <Stack.Screen name="onboarding/availability" />
+          <Stack.Screen name="onboarding/preferences" />
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="timeline/[projectId]" options={{ presentation: "card" }} />
+          <Stack.Screen name="projects/[projectId]" options={{ presentation: "card" }} />
+          <Stack.Screen name="task/[taskId]" options={{ presentation: "modal" }} />
+          <Stack.Screen name="create/index" options={{ presentation: "modal" }} />
+          <Stack.Screen name="create/manual" options={{ presentation: "modal" }} />
+          <Stack.Screen name="create/ai" options={{ presentation: "modal" }} />
+          <Stack.Screen name="overthink/index" options={{ presentation: "modal" }} />
+          <Stack.Screen name="focus/index" options={{ presentation: "modal" }} />
+          <Stack.Screen name="calendar/index" options={{ presentation: "card" }} />
+          <Stack.Screen name="settings/sync" options={{ presentation: "card" }} />
+          <Stack.Screen name="profile" options={{ presentation: "card" }} />
+        </Stack>
+      )}
+    </GestureHandlerRootView>
   );
 }

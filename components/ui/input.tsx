@@ -1,78 +1,87 @@
-import * as React from "react";
-import { TextInput, type TextInputProps, View } from "react-native";
-import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
+import { Text, TextInput, View } from "react-native";
+import { radius, typography, useThemeColors } from "@/constants/theme";
 
-type InputFormat = "integer" | undefined;
-
-function formatIntegerWithCommas(input: string): string {
-  if (input === "") return "";
-  const isNegative = input.startsWith("-");
-  const digits = input.replace(/[^0-9]/g, "");
-  if (digits === "") return isNegative ? "-" : "";
-  const withCommas = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return isNegative ? `-${withCommas}` : withCommas;
-}
-
-function sanitizeIntegerInput(input: string): string {
-  // Allow optional leading '-' and digits only
-  const isNegative = input.startsWith("-");
-  const digits = input.replace(/[^0-9]/g, "");
-  return isNegative ? (digits ? `-${digits}` : "-") : digits;
-}
-
-function Input({
-  className,
-  placeholderClassName,
-  onChangeText,
-  keyboardType,
-  value,
-  format,
-  label,
-  ...props
-}: TextInputProps & {
-  ref?: React.RefObject<TextInput>;
-  format?: InputFormat;
+interface InputProps {
   label?: string;
-}) {
-  const isInteger = format === "integer";
+  value: string;
+  onChangeText: (t: string) => void;
+  placeholder?: string;
+  secureTextEntry?: boolean;
+  keyboardType?: "default" | "email-address" | "numeric";
+  autoCapitalize?: "none" | "sentences" | "words";
+}
 
-  const handleChangeText = React.useCallback(
-    (text: string) => {
-      if (isInteger) {
-        const sanitized = sanitizeIntegerInput(text);
-        if (onChangeText) onChangeText(sanitized);
-      } else {
-        if (onChangeText) onChangeText(text);
-      }
-    },
-    [isInteger, onChangeText],
-  );
-
-  const displayValue = React.useMemo(() => {
-    if (!isInteger) return value as string;
-    const raw =
-      typeof value === "string" ? value : value == null ? "" : String(value);
-    return formatIntegerWithCommas(raw);
-  }, [isInteger, value]);
-
+export function Input({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  secureTextEntry,
+  keyboardType = "default",
+  autoCapitalize = "sentences",
+}: InputProps) {
+  const { theme } = useThemeColors();
   return (
-    <View className="flex-col gap-2">
-      {label && <Label>{label}</Label>}
+    <View style={{ gap: 6 }}>
+      {label ? (
+        <Text style={{ ...typography.caption, color: theme.textMuted }}>{label}</Text>
+      ) : null}
       <TextInput
-        className={cn(
-          "web:flex h-10 native:h-12 web:w-full rounded-md border border-input bg-input-background px-3 web:py-2 native:text-lg text-base text-foreground native:leading-[1.25] web:ring-offset-background file:border-0 file:bg-transparent file:font-medium placeholder:text-muted-foreground web:focus-visible:outline-none web:focus-visible:ring-2 web:focus-visible:ring-ring web:focus-visible:ring-offset-2 lg:text-sm",
-          props.editable === false && "web:cursor-not-allowed opacity-50",
-          className,
-        )}
-        placeholderClassName={cn("text-muted-foreground", placeholderClassName)}
-        keyboardType={isInteger ? (keyboardType ?? "number-pad") : keyboardType}
-        value={displayValue}
-        onChangeText={handleChangeText}
-        {...props}
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={theme.textMuted}
+        secureTextEntry={secureTextEntry}
+        keyboardType={keyboardType}
+        autoCapitalize={autoCapitalize}
+        style={{
+          backgroundColor: theme.surfaceMuted,
+          borderRadius: radius.md,
+          paddingHorizontal: 16,
+          height: 50,
+          color: theme.text,
+          fontSize: 16,
+        }}
       />
     </View>
   );
 }
 
-export { Input };
+export function TextArea({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+}: {
+  label?: string;
+  value: string;
+  onChangeText: (t: string) => void;
+  placeholder?: string;
+}) {
+  const { theme } = useThemeColors();
+  return (
+    <View style={{ gap: 6 }}>
+      {label ? (
+        <Text style={{ ...typography.caption, color: theme.textMuted }}>{label}</Text>
+      ) : null}
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor={theme.textMuted}
+        multiline
+        textAlignVertical="top"
+        style={{
+          backgroundColor: theme.surfaceMuted,
+          borderRadius: radius.md,
+          paddingHorizontal: 16,
+          paddingVertical: 14,
+          minHeight: 100,
+          color: theme.text,
+          fontSize: 16,
+          lineHeight: 22,
+        }}
+      />
+    </View>
+  );
+}

@@ -1,30 +1,11 @@
-const fs = require("node:fs");
-const path = require("node:path");
-const dotenv = require("dotenv");
+const { getDefaultConfig } = require("expo/metro-config");
 const { withNativeWind } = require("nativewind/metro");
-const { getSentryExpoConfig } = require("@sentry/react-native/metro");
+const path = require("node:path");
 
-// `pnpm start` uses `doppler run`, which often leaves EXPO_PUBLIC_* empty or unset. Merge `.env`
-// for keys that are missing or blank so EXPO_PUBLIC_OPENAI_API_KEY from .env still reaches Metro.
-const envPath = path.join(__dirname, ".env");
-if (fs.existsSync(envPath)) {
-  try {
-    const parsed = dotenv.parse(fs.readFileSync(envPath, "utf8"));
-    for (const [key, value] of Object.entries(parsed)) {
-      const cur = process.env[key];
-      if (cur === undefined || String(cur).trim() === "") {
-        process.env[key] = value;
-      }
-    }
-  } catch {
-    /* ignore bad .env */
-  }
-}
+const config = getDefaultConfig(__dirname);
 
-const config = getSentryExpoConfig(__dirname);
+// pnpm hoisted installs: ensure Metro resolves packages from project root
+config.resolver.unstable_enableSymlinks = true;
+config.watchFolders = [path.resolve(__dirname, "node_modules")];
 
-module.exports = withNativeWind(config, {
-  input: "./global.css",
-  configPath: "./tailwind.config.ts",
-  inlineRem: 16,
-});
+module.exports = withNativeWind(config, { input: "./global.css" });
